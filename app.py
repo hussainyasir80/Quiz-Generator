@@ -6,9 +6,11 @@ from groq import Groq
 
 load_dotenv()
 
+DEFAULT_MODEL = "openai/gpt-oss-120b"
+
 st.set_page_config(page_title="AI Quiz Generator", page_icon="🧠", layout="centered")
 st.title("🧠 AI Quiz Generator")
-st.caption("Powered by Groq + Streamlit")
+st.caption(f"Powered by Groq (`{DEFAULT_MODEL}`) + Streamlit")
 
 # Get API key from environment/.env or sidebar input
 env_key = os.getenv("GROQ_API_KEY", "")
@@ -20,7 +22,7 @@ api_key = st.sidebar.text_input(
 )
 model_name = st.sidebar.selectbox(
     "Model",
-    options=["llama-3.1-8b-instant", "llama-3.3-70b-versatile"],
+    options=[DEFAULT_MODEL, "llama-3.1-8b-instant"],
     index=0,
 )
 
@@ -81,7 +83,7 @@ if submitted:
     if not topic.strip():
         st.warning("Please enter a quiz topic first.")
     else:
-        with st.spinner("Generating your quiz..."):
+        with st.spinner(f"Generating your quiz with {model_name}..."):
             try:
                 st.session_state.quiz_questions = generate_quiz_questions(
                     topic.strip(), num_questions, difficulty, model_name
